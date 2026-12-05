@@ -1,0 +1,3 @@
+Hold information goes HoldName,UpRating,RightRating,LeftRating,DownRating,StartRating,Footrating
+Scale of 0–25
+0 mean the hold is impossible to hold on to.

@@ -1,0 +1,14 @@
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/bin/Debug/net10.0/moonboardRouteGenerator
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/bin/Debug/net10.0/moonboardRouteGenerator.deps.json
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/bin/Debug/net10.0/moonboardRouteGenerator.runtimeconfig.json
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/bin/Debug/net10.0/moonboardRouteGenerator.dll
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/bin/Debug/net10.0/moonboardRouteGenerator.pdb
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.GeneratedMSBuildEditorConfig.editorconfig
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.AssemblyInfoInputs.cache
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.AssemblyInfo.cs
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.csproj.CoreCompileInputs.cache
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.dll
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/refint/moonboardRouteGenerator.dll
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.pdb
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.genruntimeconfig.cache
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/ref/moonboardRouteGenerator.dll
