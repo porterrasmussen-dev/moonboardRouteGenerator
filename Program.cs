@@ -23,7 +23,8 @@ foreach (string line in holdInfo)
     int.TryParse(parts[3], out hold.RightRating) &&
     int.TryParse(parts[4], out hold.DownRating) &&
     int.TryParse(parts[5], out hold.StartRating) &&
-    int.TryParse(parts[6], out hold.FootRating);
+    int.TryParse(parts[6], out hold.TopRating) &&
+    int.TryParse(parts[7], out hold.FootRating);
 
     if (!success)
     {
@@ -67,5 +68,6 @@ class Hold
     public int RightRating;
     public int DownRating;
     public int StartRating;
+    public int TopRating;
     public int FootRating;
 }
