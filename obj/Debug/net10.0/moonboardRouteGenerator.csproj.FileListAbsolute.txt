@@ -12,3 +12,4 @@
 /Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.pdb
 /Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.genruntimeconfig.cache
 /Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/ref/moonboardRouteGenerator.dll
+/Users/porter.rasmussen/mycoderepositories/moonboardRouteGenerator/obj/Debug/net10.0/moonboardRouteGenerator.sourcelink.json

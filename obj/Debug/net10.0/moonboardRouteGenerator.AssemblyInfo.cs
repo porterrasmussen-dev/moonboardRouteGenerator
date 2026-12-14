@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("moonboardRouteGenerator")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4a5ea9eeaa870b0ef3e9237b43e85bc9bd084be2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+077e3f86a52d44e926deb6c04852b287d5cd24cb")]
 [assembly: System.Reflection.AssemblyProductAttribute("moonboardRouteGenerator")]
 [assembly: System.Reflection.AssemblyTitleAttribute("moonboardRouteGenerator")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
