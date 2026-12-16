@@ -93,14 +93,13 @@ while (going)
     Console.Clear();
     Console.WriteLine("What would you like to do next?");
     Console.WriteLine("1 - Generate New Route");
-    Console.WriteLine("2 - Load An Existing Route");
-    Console.WriteLine("3 - Mark a Route as Completed");
-    Console.WriteLine(@"4 - Change the Grade of a Route
-5 - Quit");
+    Console.WriteLine(@"2 - Load An Existing Route
+(You can mark a route completed or change a route's grade here.)
+3 - Quit");
     Console.Write("This program uses a switch. Please use a number only. ");
     string input = Console.ReadLine()!;
     bool isValid = int.TryParse(input, out int action);
-    while(!isValid ||(action < 1 || action > 5))
+    while(!isValid ||(action < 1 || action > 3))
     {
         Console.Write("That was an invalid input. Please try again. ");
         input = Console.ReadLine()!;
@@ -163,7 +162,8 @@ Y = Yes  N = No");
 
         if (saveAnswer.ToUpper() == "Y")
         {
-            SaveRoute(newRoute);
+            SaveRoute(newRoute, savedRoutes);
+            //savedRoutes.Add(newRoute);
             Console.WriteLine("Route Saved");
         }
         else Console.WriteLine("Route not saved.");
@@ -184,37 +184,51 @@ Y = Yes  N = No");
             Console.Write("Enter a V-grade between 4 and 14: V");
         }
 
+        bool routesFound = false;
         Console.WriteLine("The names of the routes in that grade are:");
         foreach (PreviousRoute climb in savedRoutes)
         {
-            if (climb.Grade == "V" + requestedGrade) Console.WriteLine(climb.Name);
+            if (climb.Grade == "V" + requestedGrade) 
+            {
+                Console.WriteLine(climb.Name);
+                routesFound = true;
+            }
         }
+
+        if (!routesFound)
+        {
+            Console.WriteLine("You don't have any routes at that grade!");
+            Console.WriteLine("Press any key to continue.");
+            Console.ReadKey(true);
+            break;
+        }
+
         Console.WriteLine("Which route would you like to load?");
         string requestedRoute = Console.ReadLine()!;
 
-        int routeIndex = -1;
+        PreviousRoute? loadedRoute = null;
 
-        bool matches = false;
-        while (!matches)
+        while (loadedRoute == null)
         {
             foreach (PreviousRoute climb in savedRoutes)
             {
-                routeIndex ++;
                 if (requestedRoute.ToUpper() == climb.Name.ToUpper())
                 {
-                    matches = true;
+                    loadedRoute = climb;
                     break;
                 }
             }
-            if (!matches)
+
+            if (loadedRoute == null)
             {
                 Console.WriteLine("That is not a route in this list. Please try again.");
+
                 requestedRoute = Console.ReadLine()!;
             }
         }
-        PreviousRoute loadedRoute = savedRoutes[routeIndex];
 
-        Console.Write(@$"Route Name: {loadedRoute.Name}
+        Console.Clear();
+        Console.WriteLine(@$"Route Name: {loadedRoute.Name}
 Route Holds (first two are the start holds):
 {loadedRoute.Holds}
 Difficulty Rating: {loadedRoute.Difficulty}
@@ -224,7 +238,9 @@ Press any key to continue.");
 
         Console.ReadKey(true);
 
-        Console.WriteLine(@"Did you send (complete) the route?");
+        Console.WriteLine();
+        Console.WriteLine(@"Did you send (complete) the route?
+Y = Yes  N = No");
         string sentAnswer = Console.ReadLine()!;
         while (sentAnswer.ToUpper() != "Y" && sentAnswer.ToUpper() != "N")
         {
@@ -236,17 +252,80 @@ Y = Yes  N = No");
         if (sentAnswer.ToUpper() == "Y")
         {
             loadedRoute.Sent = true;
+            Console.WriteLine("Marked as sent.");
+            Console.WriteLine("Press any key to continue.");
+            Console.ReadKey(true);
         }
+        if (loadedRoute.Sent == true)
+        {
+            Console.WriteLine();
+            Console.WriteLine(@"Would you like to adjust the grade of the route?
+Y = Yes  N = No");
+            string changeAnswer = Console.ReadLine()!;
+            while (changeAnswer.ToUpper() != "Y" && changeAnswer.ToUpper() != "N")
+            {
+                Console.WriteLine(@"Please enter a valid answer.
+Y = Yes  N = No");
+                changeAnswer = Console.ReadLine()!;
+            }
+
+            if (changeAnswer.ToUpper() == "Y")
+            {
+                Console.WriteLine(@"What do you think the grade should be?
+Enter your answer as a V grade between 4 and 14 (e.g. V7).");
+                string newGrade = Console.ReadLine()!;
+                while (newGrade.ToUpper() != "V4" &&
+                newGrade.ToUpper() != "V5" &&
+                newGrade.ToUpper() != "V6" &&
+                newGrade.ToUpper() != "V7" &&
+                newGrade.ToUpper() != "V8" &&
+                newGrade.ToUpper() != "V9" &&
+                newGrade.ToUpper() != "V10" &&
+                newGrade.ToUpper() != "V11" &&
+                newGrade.ToUpper() != "V12" &&
+                newGrade.ToUpper() != "V13" &&
+                newGrade.ToUpper() != "V14")
+                {
+                    Console.WriteLine(@"Please enter a valid answer.
+Enter your answer as a V grade between 4 and 14 (e.g. V7).");
+
+                    newGrade = Console.ReadLine()!;
+                }
+                loadedRoute.Grade = newGrade;
+                Console.WriteLine($"Grade has been changed to {newGrade}");
+            }
+        }
+
+        List<string> lines = new List<string>();
+
+        foreach (PreviousRoute route in savedRoutes)
+        {
+            string line = $"{route.Name}|{route.Holds}|{route.Difficulty:F2}|{route.Grade}|{route.Sent}";
+            lines.Add(line);
+        }
+
+        File.WriteAllLines("savedRoutes.txt", lines);
+
+        Console.WriteLine("Press any key to continue.");
+
+        Console.ReadKey(true);
 
             break;
 
         case 3:
-            break;
-
-        case 4:
-            break;
-        case 5:
             going = false;
+
+            List<string> finalLines = new List<string>();
+
+            foreach (PreviousRoute route in savedRoutes)
+            {
+                string line = $"{route.Name}|{route.Holds}|{route.Difficulty:F2}|{route.Grade}|{route.Sent}";
+                finalLines.Add(line);
+            }
+
+            File.WriteAllLines("savedRoutes.txt", finalLines);
+
+
             break;
 
 }
@@ -943,7 +1022,7 @@ static double CalculateAverageMoveDistance(Route route)
 
 
 
-static void SaveRoute(Route route)
+static void SaveRoute(Route route, List<PreviousRoute> savedRoutes)
 {
     Console.Write("What would you like to name this route? ");
     string name = Console.ReadLine()!;
@@ -978,6 +1057,18 @@ Y = Yes  N = No");
 
     string line = $"{name}|{savedRoute}|{difficulty}|{route.Grade}|{sent}";
 
+    PreviousRoute preRoute = new PreviousRoute();
+    preRoute.Name = name;
+    preRoute.Holds = savedRoute;
+    if (!double.TryParse(difficulty, out preRoute.Difficulty))
+    {
+        Console.WriteLine("Route Difficulty did not save successfully.");
+        preRoute.Difficulty = 0;
+    }
+    preRoute.Grade = route.Grade;
+    preRoute.Sent = sent;
+
+    savedRoutes.Add(preRoute);
     File.AppendAllText("savedRoutes.txt", line + Environment.NewLine);
 
 }
