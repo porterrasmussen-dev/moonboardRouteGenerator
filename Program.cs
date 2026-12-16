@@ -212,7 +212,7 @@ Y = Yes  N = No");
         {
             foreach (PreviousRoute climb in savedRoutes)
             {
-                if (requestedRoute.ToUpper() == climb.Name.ToUpper())
+                if (requestedRoute.ToUpper() == climb.Name.ToUpper() && climb.Grade == "V" + requestedGrade)
                 {
                     loadedRoute = climb;
                     break;
@@ -382,12 +382,12 @@ static (double, double) GetDifficultyRange(int grade)
 {
     if (grade <= 4)
     {
-        return (0, 15);
+        return (0, 35);
     }
 
-    double minDifficulty = 15 + (grade - 5) * 10;
+    double minDifficulty = 35 + (grade - 5) * 15;
 
-    double maxDifficulty = minDifficulty + 10;
+    double maxDifficulty = minDifficulty + 15;
 
     return (minDifficulty, maxDifficulty);
 }
@@ -952,23 +952,23 @@ static double GetMaxAverageDistance(int grade)
 {
     if (grade <= 5)
     {
-        return 4.34;
+        return 5;
     }
     else if (grade <= 6)
     {
-        return 4.67;
+        return 5;
     }
     else if (grade <= 7)
     {
-        return 5;
+        return 5.25;
     }
     else if (grade <= 8)
     {
-        return 5.34;
+        return 5.5;
     }
     else if (grade <= 9)
     {
-        return 5.67;
+        return 5.75;
     }
     else if (grade <= 10)
     {
@@ -976,11 +976,11 @@ static double GetMaxAverageDistance(int grade)
     }
     else if (grade <= 11)
     {
-        return 6.34;
+        return 6.25;
     }
     else
     {
-        return 6.67;
+        return 6.5;
     }
 }
 
