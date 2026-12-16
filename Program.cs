@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 Console.Clear();
 
 //Load Holds
@@ -37,6 +38,40 @@ foreach (string line in holdInfo)
     holds.Add(hold);
 }
 
+//Load Previous Routes
+List<PreviousRoute> savedRoutes = new List<PreviousRoute>();
+string[] routes = File.ReadAllLines("savedRoutes.txt");
+foreach (string r in routes)
+{
+    string[] parts = r.Split('|');
+
+    if (parts.Length != 5)
+    {
+        Console.WriteLine($"Invalid route: {r}");
+        continue;
+    }
+
+    PreviousRoute route = new PreviousRoute();
+
+    route.Name = parts[0].Trim();
+    route.Holds = parts[1].Trim();
+    if (!double.TryParse(parts[2], out route.Difficulty))
+    {
+        Console.WriteLine($"{route.Name} Invalid Difficulty");
+    }
+    route.Grade = parts[3].Trim();
+    if (!bool.TryParse(parts[4], out route.Sent))
+    {
+        Console.WriteLine($"{route.Name} Invalid Sent Status");
+    }
+
+    savedRoutes.Add(route);
+
+}
+
+
+
+
 /* Check that holds loaded and have correct coordinates.
 foreach (Hold hold in holds)
 {
@@ -53,27 +88,31 @@ Console.WriteLine("Welcome to the Moon Board 2016 route generator! What would yo
 Console.WriteLine("1 - Generate New Route");
 Console.WriteLine("2 - Load An Existing Route");
 Console.WriteLine("3 - Mark a Route as Completed");
-Console.WriteLine("4 - Change the Grade of a Route");
+Console.WriteLine(@"4 - Change the Grade of a Route
+5 - Quit");
 Console.Write("This program uses a switch. Please use a number only. ");
 string input = Console.ReadLine()!;
 bool isValid = int.TryParse(input, out int action);
-while(!isValid ||(action < 1 || action > 4))
+while(!isValid ||(action < 1 || action > 5))
 {
     Console.Write("That was an invalid input. Please try again. ");
     input = Console.ReadLine()!;
     isValid = int.TryParse(input, out action);
 }
 
-switch (action)
+bool going = true;
+while (going)
 {
-    case 1:
+    switch (action)
+    {
+        case 1:
         int requestedGrade;
 
-        Console.Write("What V-grade would you like? (4-12): ");
+        Console.Write("What V-grade would you like? (4-14): V");
 
         while (!int.TryParse(Console.ReadLine(), out requestedGrade) || requestedGrade < 4 || requestedGrade > 14)
         {
-            Console.Write("Enter a V-grade between 4 and 14: ");
+            Console.Write("Enter a V-grade between 4 and 14: V");
         }
 
         Route newRoute = GenerateCompleteRoute(holds, requestedGrade);
@@ -83,7 +122,7 @@ switch (action)
 
         Console.WriteLine($"Start: {newRoute.Holds[0].Name} + {newRoute.Holds[1].Name}");
 
-        for (int i = 2; i < newRoute.Holds.Count; i++)
+        for(int i = 2; i < newRoute.Holds.Count; i++)
         {
             string hand;
 
@@ -102,29 +141,115 @@ switch (action)
         double maxAverageDistance = GetMaxAverageDistance(requestedGrade);
 
         Console.WriteLine($"Grade: {newRoute.Grade}");
-
         Console.WriteLine($"Difficulty Score: {newRoute.Difficulty:F2}");
-
         Console.WriteLine($"Average Move Distance: {CalculateAverageMoveDistance(newRoute):F2} units");
-
         Console.WriteLine($"Allowed Move Distance: {Math.Max(1, maxAverageDistance - 2):F1} to {maxAverageDistance + 2:F1} units");
+
+        Console.WriteLine("Press any key to comtinue.");
+        Console.ReadKey(true);
+        Console.WriteLine(@"Would you like to save this route?
+Y = Yes  N = No");
+        string answer = Console.ReadLine()!;
+        while (answer.ToUpper() != "Y" && answer.ToUpper() != "N")
+        {
+            Console.WriteLine(@"Please enter a valid answer.
+Y = Yes  N = No");
+            answer = Console.ReadLine()!;
+        }
+
+        if (answer.ToUpper() == "Y")
+        {
+            SaveRoute(newRoute);
+            Console.WriteLine("Route Saved");
+        }
+        else Console.WriteLine("Route not saved.");
+
         }
         else
         {
             Console.WriteLine("Unable to generate a complete route.");
         }
+        Console.WriteLine("Press any key to continue.");
+        Console.ReadKey(true);
         break;
 
-    case 2:
-        break;
+        case 2:
+            Console.Write("What grade would you like to load? V");
+            while (!int.TryParse(Console.ReadLine(), out requestedGrade) || requestedGrade < 4 || requestedGrade > 14)
+        {
+            Console.Write("Enter a V-grade between 4 and 14: V");
+        }
 
-    case 3:
-        break;
+        Console.WriteLine("The names of the routes in that grade are:");
+        foreach (PreviousRoute climb in savedRoutes)
+        {
+            if (climb.Grade == "V" + requestedGrade) Console.WriteLine(climb.Name);
+        }
+        Console.WriteLine("Which route would you like to load?");
+        string requestedRoute = Console.ReadLine()!;
 
-    case 4:
-        break;
+        int routeIndex = -1;
+
+        bool matches = false;
+        while (!matches)
+        {
+            foreach (PreviousRoute climb in savedRoutes)
+            {
+                routeIndex ++;
+                if (requestedRoute.ToUpper() == climb.Name.ToUpper())
+                {
+                    matches = true;
+                    break;
+                }
+            }
+            if (!matches)
+            {
+                Console.WriteLine("That is not a route in this list. Please try again.");
+                requestedRoute = Console.ReadLine()!;
+            }
+        }
+        PreviousRoute loadedRoute = savedRoutes[routeIndex];
+
+        Console.Write(@$"Route Name: {loadedRoute.Name}
+Route Holds (first two are the start holds):
+{loadedRoute.Holds}
+Difficulty Rating: {loadedRoute.Difficulty}
+Grade: {loadedRoute.Grade}
+Sent? {loadedRoute.Sent}
+Press any key to continue.");
+
+        Console.ReadKey(true);
+
+            break;
+
+        case 3:
+            break;
+
+        case 4:
+            break;
+        case 5:
+            going = false;
+            break;
+
 }
 
+    Console.Clear();
+    Console.WriteLine("What would you like to do next?");
+    Console.WriteLine("1 - Generate New Route");
+    Console.WriteLine("2 - Load An Existing Route");
+    Console.WriteLine("3 - Mark a Route as Completed");
+    Console.WriteLine(@"4 - Change the Grade of a Route
+5 - Quit");
+    Console.Write("This program uses a switch. Please use a number only. ");
+    input = Console.ReadLine()!;
+    isValid = int.TryParse(input, out action);
+    while(!isValid ||(action < 1 || action > 5))
+    {
+        Console.Write("That was an invalid input. Please try again. ");
+        input = Console.ReadLine()!;
+        isValid = int.TryParse(input, out action);
+    }
+}
 
 
 
@@ -814,6 +939,48 @@ static double CalculateAverageMoveDistance(Route route)
     return totalDistance / moveCount;
 }
 
+
+
+static void SaveRoute(Route route)
+{
+    Console.Write("What would you like to name this route? ");
+    string name = Console.ReadLine()!;
+
+    string start = $"{route.Holds[0].Name} + {route.Holds[1].Name}";
+
+    string savedRoute = start;
+
+    for (int i = 2; i < route.Holds.Count; i++)
+    {
+        savedRoute += ", " + route.Holds[i].Name;
+    }
+
+    // Format the difficulty rating
+    string difficulty = route.Difficulty.ToString("F2");
+
+    Console.WriteLine(@"Did you send the route?
+Y = Yes  N = No");
+     string answer = Console.ReadLine()!;
+        while (answer.ToUpper() != "Y" && answer.ToUpper() != "N")
+        {
+            Console.WriteLine(@"Please enter a valid answer.
+Y = Yes  N = No");
+            answer = Console.ReadLine()!;
+        }
+    
+    bool sent = false;
+    if (answer.ToUpper() == "Y")
+    {
+        sent = true;
+    }
+
+    string line = $"{name}|{savedRoute}|{difficulty}|{route.Grade}|{sent}";
+
+    File.AppendAllText("savedRoutes.txt", line + Environment.NewLine);
+
+}
+
+
 //Create Hold Class
 class Hold
 {
@@ -845,3 +1012,14 @@ class Route
 
     public string Grade = "";
 }
+
+class PreviousRoute
+{
+    public string Name = "";
+    public string Holds = "";
+    public double Difficulty = 0;
+    public string Grade = "";
+    public bool Sent = false;
+
+}
+
