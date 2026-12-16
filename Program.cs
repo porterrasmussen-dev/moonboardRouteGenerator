@@ -85,24 +85,28 @@ foreach (Hold hold in holds)
 
 //Welcome
 Console.WriteLine("Welcome to the Moon Board 2016 route generator! What would you like to do?");
-Console.WriteLine("1 - Generate New Route");
-Console.WriteLine("2 - Load An Existing Route");
-Console.WriteLine("3 - Mark a Route as Completed");
-Console.WriteLine(@"4 - Change the Grade of a Route
-5 - Quit");
-Console.Write("This program uses a switch. Please use a number only. ");
-string input = Console.ReadLine()!;
-bool isValid = int.TryParse(input, out int action);
-while(!isValid ||(action < 1 || action > 5))
-{
-    Console.Write("That was an invalid input. Please try again. ");
-    input = Console.ReadLine()!;
-    isValid = int.TryParse(input, out action);
-}
+
 
 bool going = true;
 while (going)
 {
+    Console.Clear();
+    Console.WriteLine("What would you like to do next?");
+    Console.WriteLine("1 - Generate New Route");
+    Console.WriteLine("2 - Load An Existing Route");
+    Console.WriteLine("3 - Mark a Route as Completed");
+    Console.WriteLine(@"4 - Change the Grade of a Route
+5 - Quit");
+    Console.Write("This program uses a switch. Please use a number only. ");
+    string input = Console.ReadLine()!;
+    bool isValid = int.TryParse(input, out int action);
+    while(!isValid ||(action < 1 || action > 5))
+    {
+        Console.Write("That was an invalid input. Please try again. ");
+        input = Console.ReadLine()!;
+        isValid = int.TryParse(input, out action);
+    }
+
     switch (action)
     {
         case 1:
@@ -149,15 +153,15 @@ while (going)
         Console.ReadKey(true);
         Console.WriteLine(@"Would you like to save this route?
 Y = Yes  N = No");
-        string answer = Console.ReadLine()!;
-        while (answer.ToUpper() != "Y" && answer.ToUpper() != "N")
+        string saveAnswer = Console.ReadLine()!;
+        while (saveAnswer.ToUpper() != "Y" && saveAnswer.ToUpper() != "N")
         {
             Console.WriteLine(@"Please enter a valid answer.
 Y = Yes  N = No");
-            answer = Console.ReadLine()!;
+            saveAnswer = Console.ReadLine()!;
         }
 
-        if (answer.ToUpper() == "Y")
+        if (saveAnswer.ToUpper() == "Y")
         {
             SaveRoute(newRoute);
             Console.WriteLine("Route Saved");
@@ -220,6 +224,20 @@ Press any key to continue.");
 
         Console.ReadKey(true);
 
+        Console.WriteLine(@"Did you send (complete) the route?");
+        string sentAnswer = Console.ReadLine()!;
+        while (sentAnswer.ToUpper() != "Y" && sentAnswer.ToUpper() != "N")
+        {
+            Console.WriteLine(@"Please enter a valid answer.
+Y = Yes  N = No");
+            sentAnswer = Console.ReadLine()!;
+        }
+
+        if (sentAnswer.ToUpper() == "Y")
+        {
+            loadedRoute.Sent = true;
+        }
+
             break;
 
         case 3:
@@ -233,22 +251,6 @@ Press any key to continue.");
 
 }
 
-    Console.Clear();
-    Console.WriteLine("What would you like to do next?");
-    Console.WriteLine("1 - Generate New Route");
-    Console.WriteLine("2 - Load An Existing Route");
-    Console.WriteLine("3 - Mark a Route as Completed");
-    Console.WriteLine(@"4 - Change the Grade of a Route
-5 - Quit");
-    Console.Write("This program uses a switch. Please use a number only. ");
-    input = Console.ReadLine()!;
-    isValid = int.TryParse(input, out action);
-    while(!isValid ||(action < 1 || action > 5))
-    {
-        Console.Write("That was an invalid input. Please try again. ");
-        input = Console.ReadLine()!;
-        isValid = int.TryParse(input, out action);
-    }
 }
 
 
