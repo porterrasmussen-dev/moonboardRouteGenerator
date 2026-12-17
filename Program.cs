@@ -69,9 +69,6 @@ foreach (string r in routes)
 
 }
 
-
-
-
 /* Check that holds loaded and have correct coordinates.
 foreach (Hold hold in holds)
 {
@@ -121,41 +118,40 @@ while (going)
         Route newRoute = GenerateCompleteRoute(holds, requestedGrade);
         if (IsRouteComplete(newRoute))
         {
-        Console.WriteLine("\nGenerated Route:");
+            Console.WriteLine("\nGenerated Route:");
+            Console.WriteLine($"Start: {newRoute.Holds[0].Name} + {newRoute.Holds[1].Name}");
 
-        Console.WriteLine($"Start: {newRoute.Holds[0].Name} + {newRoute.Holds[1].Name}");
+            for(int i = 2; i < newRoute.Holds.Count; i++)
+            {
+                Console.WriteLine($"Hold {i - 1}: {newRoute.Holds[i].Name}");
+            }
 
-        for(int i = 2; i < newRoute.Holds.Count; i++)
-        {
-        Console.WriteLine($"Hold {i - 1}: {newRoute.Holds[i].Name}");
-        }
+            double maxAverageDistance = GetMaxAverageDistance(requestedGrade);
 
-        double maxAverageDistance = GetMaxAverageDistance(requestedGrade);
+            Console.WriteLine($"Grade: {newRoute.Grade}");
+            Console.WriteLine($"Difficulty Score: {newRoute.Difficulty:F2}");
+            Console.WriteLine($"Average Move Distance: {CalculateAverageMoveDistance(newRoute):F2} units");
+            Console.WriteLine($"Allowed Move Distance: {Math.Max(1, maxAverageDistance - 2):F1} to {maxAverageDistance + 2:F1} units");
 
-        Console.WriteLine($"Grade: {newRoute.Grade}");
-        Console.WriteLine($"Difficulty Score: {newRoute.Difficulty:F2}");
-        Console.WriteLine($"Average Move Distance: {CalculateAverageMoveDistance(newRoute):F2} units");
-        Console.WriteLine($"Allowed Move Distance: {Math.Max(1, maxAverageDistance - 2):F1} to {maxAverageDistance + 2:F1} units");
+            Console.WriteLine("Press any key to continue.");
+            Console.ReadKey(true);
 
-        Console.WriteLine("Press any key to continue.");
-        Console.ReadKey(true);
-        Console.WriteLine(@"Would you like to save this route?
+            Console.WriteLine(@"Would you like to save this route?
 Y = Yes  N = No");
-        string saveAnswer = Console.ReadLine()!;
-        while (saveAnswer.ToUpper() != "Y" && saveAnswer.ToUpper() != "N")
-        {
-            Console.WriteLine(@"Please enter a valid answer.
+            string saveAnswer = Console.ReadLine()!;
+            while (saveAnswer.ToUpper() != "Y" && saveAnswer.ToUpper() != "N")
+            {
+                Console.WriteLine(@"Please enter a valid answer.
 Y = Yes  N = No");
-            saveAnswer = Console.ReadLine()!;
-        }
+                saveAnswer = Console.ReadLine()!;
+            }
 
-        if (saveAnswer.ToUpper() == "Y")
-        {
-            SaveRoute(newRoute, savedRoutes);
-            //savedRoutes.Add(newRoute);
-            Console.WriteLine("Route Saved");
-        }
-        else Console.WriteLine("Route not saved.");
+            if (saveAnswer.ToUpper() == "Y")
+            {
+                SaveRoute(newRoute, savedRoutes);
+                Console.WriteLine("Route Saved");
+            }
+            else Console.WriteLine("Route not saved.");
 
         }
         else
@@ -167,57 +163,55 @@ Y = Yes  N = No");
         break;
 
         case 2:
-            Console.Write("What grade would you like to load? V");
+            Console.Write("What grade would you like to load (V4–14)? V");
             while (!int.TryParse(Console.ReadLine(), out requestedGrade) || requestedGrade < 4 || requestedGrade > 14)
-        {
-            Console.Write("Enter a V-grade between 4 and 14: V");
-        }
-
-        bool routesFound = false;
-        Console.WriteLine("The names of the routes in that grade are:");
-        foreach (PreviousRoute climb in savedRoutes)
-        {
-            if (climb.Grade == "V" + requestedGrade) 
             {
-                Console.WriteLine(climb.Name);
-                routesFound = true;
+                Console.Write("Enter a V-grade between 4 and 14: V");
             }
-        }
 
-        if (!routesFound)
-        {
-            Console.WriteLine("You don't have any routes at that grade!");
-            Console.WriteLine("Press any key to continue.");
-            Console.ReadKey(true);
-            break;
-        }
-
-        Console.WriteLine("Which route would you like to load?");
-        string requestedRoute = Console.ReadLine()!;
-
-        PreviousRoute? loadedRoute = null;
-
-        while (loadedRoute == null)
-        {
+            bool routesFound = false;
+            Console.WriteLine("The names of the routes in that grade are:");
             foreach (PreviousRoute climb in savedRoutes)
             {
-                if (requestedRoute.ToUpper() == climb.Name.ToUpper() && climb.Grade == "V" + requestedGrade)
+                if (climb.Grade == "V" + requestedGrade) 
                 {
-                    loadedRoute = climb;
-                    break;
+                    Console.WriteLine(climb.Name);
+                    routesFound = true;
                 }
             }
 
-            if (loadedRoute == null)
+            if (!routesFound)
             {
-                Console.WriteLine("That is not a route in this list. Please try again.");
-
-                requestedRoute = Console.ReadLine()!;
+                Console.WriteLine("You don't have any routes at that grade!");
+                Console.WriteLine("Press any key to continue.");
+                Console.ReadKey(true);
+                break;
             }
-        }
 
-        Console.Clear();
-        Console.WriteLine(@$"Route Name: {loadedRoute.Name}
+            Console.WriteLine("Which route would you like to load?");
+            string requestedRoute = Console.ReadLine()!;
+
+            PreviousRoute loadedRoute = null;
+            while (loadedRoute == null)
+            {
+                foreach (PreviousRoute climb in savedRoutes)
+                {
+                    if (requestedRoute.ToUpper() == climb.Name.ToUpper() && climb.Grade == "V" + requestedGrade)
+                    {
+                        loadedRoute = climb;
+                        break;
+                    }
+                }
+
+                if (loadedRoute == null)
+                {
+                    Console.WriteLine("That is not a route in this list. Please try again.");
+                    requestedRoute = Console.ReadLine()!;
+                }
+            }
+
+            Console.Clear();
+            Console.WriteLine(@$"Route Name: {loadedRoute.Name}
 Route Holds (first two are the start holds):
 {loadedRoute.Holds}
 Difficulty Rating: {loadedRoute.Difficulty}
@@ -225,38 +219,38 @@ Grade: {loadedRoute.Grade}
 Sent? {loadedRoute.Sent}
 Press any key to continue.");
 
-        Console.ReadKey(true);
-
-        Console.WriteLine();
-        Console.WriteLine(@"Did you send (complete) the route?
-Y = Yes  N = No");
-        string sentAnswer = Console.ReadLine()!;
-        while (sentAnswer.ToUpper() != "Y" && sentAnswer.ToUpper() != "N")
-        {
-            Console.WriteLine(@"Please enter a valid answer.
-Y = Yes  N = No");
-            sentAnswer = Console.ReadLine()!;
-        }
-
-        if (sentAnswer.ToUpper() == "Y")
-        {
-            loadedRoute.Sent = true;
-            Console.WriteLine("Marked as sent.");
-            Console.WriteLine("Press any key to continue.");
             Console.ReadKey(true);
-        }
-        if (loadedRoute.Sent == true)
-        {
+
             Console.WriteLine();
-            Console.WriteLine(@"Would you like to adjust the grade of the route?
+            Console.WriteLine(@"Did you send (complete) the route?
 Y = Yes  N = No");
-            string changeAnswer = Console.ReadLine()!;
-            while (changeAnswer.ToUpper() != "Y" && changeAnswer.ToUpper() != "N")
+            string sentAnswer = Console.ReadLine()!;
+            while (sentAnswer.ToUpper() != "Y" && sentAnswer.ToUpper() != "N")
             {
                 Console.WriteLine(@"Please enter a valid answer.
 Y = Yes  N = No");
-                changeAnswer = Console.ReadLine()!;
+                sentAnswer = Console.ReadLine()!;
             }
+
+            if (sentAnswer.ToUpper() == "Y")
+            {
+                loadedRoute.Sent = true;
+                Console.WriteLine("Marked as sent.");
+                Console.WriteLine("Press any key to continue.");
+                Console.ReadKey(true);
+            }
+            if (loadedRoute.Sent == true)
+            {
+                Console.WriteLine();
+                Console.WriteLine(@"Would you like to adjust the grade of the route?
+Y = Yes  N = No");
+                string changeAnswer = Console.ReadLine()!;
+                while (changeAnswer.ToUpper() != "Y" && changeAnswer.ToUpper() != "N")
+                {
+                    Console.WriteLine(@"Please enter a valid answer.
+Y = Yes  N = No");
+                    changeAnswer = Console.ReadLine()!;
+                }
 
             if (changeAnswer.ToUpper() == "Y")
             {
@@ -277,7 +271,6 @@ Enter your answer as a V grade between 4 and 14 (e.g. V7).");
                 {
                     Console.WriteLine(@"Please enter a valid answer.
 Enter your answer as a V grade between 4 and 14 (e.g. V7).");
-
                     newGrade = Console.ReadLine()!;
                 }
                 loadedRoute.Grade = newGrade;
@@ -392,7 +385,7 @@ static double CalculateRouteDifficulty(Route route, double maxDistance)
 
     Route partialRoute = new Route();
 
-    // Initialize both starting hands
+
     partialRoute.LeftHand = route.Holds[0];
     partialRoute.RightHand = route.Holds[1];
 
@@ -412,12 +405,7 @@ static double CalculateRouteDifficulty(Route route, double maxDistance)
 
         Hold next = route.Holds[i];
 
-        double difficulty =
-            CalculateMoveDifficulty(
-                partialRoute,
-                next,
-                moveLeftHand,
-                maxDistance);
+        double difficulty = CalculateMoveDifficulty(partialRoute, next, moveLeftHand, maxDistance);
 
         if (difficulty < 0)
         {
@@ -431,7 +419,7 @@ static double CalculateRouteDifficulty(Route route, double maxDistance)
             hardestMove = difficulty;
         }
 
-        // Update hand position and grip rating
+        //Update hand position and rating
         if (moveLeftHand)
         {
             partialRoute.LeftHandRating = GetDirectionalRating(partialRoute.LeftHand!, next, true);
@@ -449,17 +437,14 @@ static double CalculateRouteDifficulty(Route route, double maxDistance)
         partialRoute.MoveHands.Add(moveLeftHand);
     }
 
-    double averageMove =
-        totalDifficulty / (route.Holds.Count - 2);
+    double averageMove = totalDifficulty / (route.Holds.Count - 2);
 
-    return hardestMove * 0.7 +
-           averageMove * 0.3;
+    return hardestMove * 0.7 + averageMove * 0.3;
 }
 
 static double CalculateMoveDifficulty(Route route, Hold next, bool moveLeftHand, double maxDistance = 7)
 {
-    if (route.LeftHand == null ||
-        route.RightHand == null)
+    if (route.LeftHand == null || route.RightHand == null)
     {
         return -1;
     }
@@ -478,13 +463,13 @@ static double CalculateMoveDifficulty(Route route, Hold next, bool moveLeftHand,
         stayingHand = route.LeftHand;
     }
 
-    // Don't move to a hold already occupied
+    //Don't move to a hold already occupied
     if (next == stayingHand || next == movingHand)
     {
         return -1;
     }
 
-    // Check how far apart the hands would be
+    //Check how far apart the hands would be
     double handSpan = CalculateDistance(next, stayingHand);
 
     if (handSpan > 7)
@@ -499,8 +484,7 @@ static double CalculateMoveDifficulty(Route route, Hold next, bool moveLeftHand,
     }
 
     // Calculate distance from the actual moving hand
-    double distance =
-        CalculateDistance(movingHand, next);
+    double distance = CalculateDistance(movingHand, next);
 
     double minDistance = Math.Max(1, maxDistance - 4);
 
@@ -509,44 +493,29 @@ static double CalculateMoveDifficulty(Route route, Hold next, bool moveLeftHand,
         return -1;
     }
 
-    // Calculate destination hold quality
-    double directionalRating =
-        GetDirectionalRating(movingHand, next, moveLeftHand);
+    //Calculate destination hold quality
+    double directionalRating = GetDirectionalRating(movingHand, next, moveLeftHand);
 
     if (directionalRating <= 0)
     {
         return -1;
     }
 
-    // Hold difficulty
-    double holdDifficulty =
-        25 - directionalRating;
+    double holdDifficulty = 25 - directionalRating;
 
-    // Exponential distance difficulty
-    double distanceDifficulty =
-        Math.Pow(2.5, Math.Max(0, distance - 3)) - 1;
+    double distanceDifficulty = Math.Pow(2.5, Math.Max(0, distance - 3)) - 1;
 
-    // Combination penalty
-    double combinationPenalty =
-        holdDifficulty * distanceDifficulty / 10;
+    double combinationPenalty = holdDifficulty * distanceDifficulty / 10;
 
-    double baseDifficulty =
-        holdDifficulty +
-        distanceDifficulty +
-        combinationPenalty;
+    double baseDifficulty = holdDifficulty + distanceDifficulty + combinationPenalty;
 
-    // Supporting hand quality
-    double stayingHandRating =
-        GetCurrentHandRating(route, !moveLeftHand);
+    double stayingHandRating = GetCurrentHandRating(route, !moveLeftHand);
 
-    double handMultiplier =
-        1 + (25 - stayingHandRating) / 25.0;
+    double handMultiplier = 1 + (25 - stayingHandRating) / 25.0;
 
-    // Keep existing foothold calculations
     double footScore = GetFootScore(route);
 
-    double footMultiplier =
-        1 + (25 - footScore) / 50.0;
+    double footMultiplier = 1 + (25 - footScore) / 50.0;
 
     double crossingMultiplier =
     GetCrossingPenalty(next, stayingHand, moveLeftHand);
@@ -558,33 +527,29 @@ static double CalculateMoveDifficulty(Route route, Hold next, bool moveLeftHand,
 
 static (bool, double) ChooseBestHand(Route route, Hold next, double maxDistance)
 {
-    double leftDifficulty =
-        CalculateMoveDifficulty(
-            route, next, true, maxDistance);
+    double leftDifficulty = CalculateMoveDifficulty(route, next, true, maxDistance);
 
-    double rightDifficulty =
-        CalculateMoveDifficulty(
-            route, next, false, maxDistance);
+    double rightDifficulty = CalculateMoveDifficulty(route, next, false, maxDistance);
 
-    // Neither hand can make the move
+    //If neither hand can do the move
     if (leftDifficulty < 0 && rightDifficulty < 0)
     {
         return (true, -1);
     }
 
-    // Only the right hand can move
+    //If only the right hand can move
     if (leftDifficulty < 0)
     {
         return (false, rightDifficulty);
     }
 
-    // Only the left hand can move
+    //I only the left hand can move
     if (rightDifficulty < 0)
     {
         return (true, leftDifficulty);
     }
 
-    // Both hands can move: choose the easier one
+    //If both hands can move, choose the easier one
     if (leftDifficulty < rightDifficulty)
     {
         return (true, leftDifficulty);
@@ -609,22 +574,18 @@ static double GetCrossingPenalty(Hold next, Hold stayingHand, bool moveLeftHand)
 
     if (moveLeftHand)
     {
-        crossingDistance =
-            next.Column - stayingHand.Column;
+        crossingDistance = next.Column - stayingHand.Column;
     }
     else
     {
-        crossingDistance =
-            stayingHand.Column - next.Column;
+        crossingDistance = stayingHand.Column - next.Column;
     }
 
-    // No crossing
     if (crossingDistance <= 0)
     {
         return 1;
     }
 
-    // Penalize crossing hands
     return 1 + crossingDistance * 0.25;
 }
 
@@ -639,7 +600,7 @@ static double CalculateFootScore(Hold foot, Hold hand)
         return -1;
     }
     double penalty = 0;
-    penalty = Math.Abs(separation - 6) * 2;
+    penalty = Math.Abs(separation - 5) * 2;
     double score = foot.FootRating - penalty;
     return Math.Max(0, score);
 }
@@ -715,7 +676,7 @@ static double GetDirectionalRating(Hold current, Hold next, bool moveLeftHand)
         return 0;
     }
 
-    // Determine vertical rating
+    //Determine vertical rating
     int verticalRating = 0;
 
     if (y > 0)
@@ -743,10 +704,7 @@ static double GetDirectionalRating(Hold current, Hold next, bool moveLeftHand)
     int horizontalDistance = Math.Abs(x);
     int verticalDistance = Math.Abs(y);
 
-    double rating =
-        (handRating * (horizontalDistance + 1) +
-         verticalRating * verticalDistance)
-        / (horizontalDistance + verticalDistance + 1.0);
+    double rating = (handRating * (horizontalDistance + 1) + verticalRating * verticalDistance) / (horizontalDistance + verticalDistance + 1.0);
 
     return rating;
 }
@@ -759,18 +717,16 @@ static Route GenerateRoute(List<Hold> holds, double maxDistance)
 
     Route route = new Route();
 
-    // Find valid starting pairs
-    List<(Hold, Hold)> startingPairs =
-        GetStartingPairs(holds);
+    //Find valid starting pairs
+    List<(Hold, Hold)> startingPairs =  GetStartingPairs(holds);
 
     if (startingPairs.Count == 0)
     {
         return route;
     }
 
-    // Choose a random starting pair
-    (Hold first, Hold second) =
-        startingPairs[random.Next(startingPairs.Count)];
+    //Choose a random starting pair
+    (Hold first, Hold second) =  startingPairs[random.Next(startingPairs.Count)];
 
     // Put the leftmost hold in the left hand
     if (first.Column <= second.Column)
@@ -784,27 +740,25 @@ static Route GenerateRoute(List<Hold> holds, double maxDistance)
         route.RightHand = first;
     }
 
-    // Store starts in left-to-right order
+    //Store starts in left-to-right order
     route.Holds.Add(route.LeftHand);
     route.Holds.Add(route.RightHand);
 
-    // Set the starting hand ratings
+    //Set the starting hand ratings
     route.LeftHandRating = route.LeftHand.StartRating;
     route.RightHandRating = route.RightHand.StartRating;
 
-    // Generate up to 12 moves
+    //Generate up to 12 moves
     for (int move = 0; move < 12; move++)
     {
-        Hold current =
-            route.Holds[route.Holds.Count - 1];
+        Hold current = route.Holds[route.Holds.Count - 1];
 
         if (current.TopRating > 0)
         {
             break;
         }
 
-        List<(Hold, bool, double)> possibleMoves =
-            new List<(Hold, bool, double)>();
+        List<(Hold, bool, double)> possibleMoves = new List<(Hold, bool, double)>();
 
         foreach (Hold next in holds)
         {
@@ -814,23 +768,21 @@ static Route GenerateRoute(List<Hold> holds, double maxDistance)
                 continue;
             }
 
-            // Keep routes generally moving upward
-            if (next.Row <= current.Row)
+            //Keep routes moving mostly upward
+            if (next.Row < current.Row)
             {
                 continue;
             }
 
-            // Determine which hand makes the easier move
-            (bool moveLeft, double difficulty) =
-                ChooseBestHand(route, next, maxDistance);
+            //Determine which hand makes the easier move
+            (bool moveLeft, double difficulty) = ChooseBestHand(route, next, maxDistance);
 
             if (difficulty < 0)
             {
                 continue;
             }
 
-            possibleMoves.Add(
-                (next, moveLeft, difficulty));
+            possibleMoves.Add((next, moveLeft, difficulty));
         }
 
         if (possibleMoves.Count == 0)
@@ -839,8 +791,7 @@ static Route GenerateRoute(List<Hold> holds, double maxDistance)
         }
 
         // Randomly choose a valid move
-        (Hold chosen, bool moveLeftHand, double difficultyScore) =
-            possibleMoves[random.Next(possibleMoves.Count)];
+        (Hold chosen, bool moveLeftHand, double difficultyScore) = possibleMoves[random.Next(possibleMoves.Count)];
 
         // Record the move
         route.Holds.Add(chosen);
@@ -850,13 +801,11 @@ static Route GenerateRoute(List<Hold> holds, double maxDistance)
         if (moveLeftHand)
         {
             route.LeftHandRating = GetDirectionalRating(route.LeftHand!, chosen, true);
-
             route.LeftHand = chosen;
         }
         else
         {
             route.RightHandRating = GetDirectionalRating(route.RightHand!, chosen, false);
-
             route.RightHand = chosen;
         }
         route.Difficulty += difficultyScore;
@@ -902,8 +851,7 @@ static Route GenerateCompleteRoute(List<Hold> holds, int requestedGrade)
         double difficulty =
             CalculateRouteDifficulty(route, maxDistance);
 
-        if (difficulty >= minDifficulty &&
-            difficulty <= maxDifficulty)
+        if (difficulty >= minDifficulty && difficulty <= maxDifficulty)
         {
             route.Difficulty = difficulty;
             route.Grade = $"V{requestedGrade}";
