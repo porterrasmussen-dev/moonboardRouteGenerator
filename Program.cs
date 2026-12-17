@@ -94,7 +94,7 @@ while (going)
     Console.WriteLine("What would you like to do next?");
     Console.WriteLine("1 - Generate New Route");
     Console.WriteLine(@"2 - Load An Existing Route
-(You can mark a route completed or change a route's grade here.)
+(You can mark a route completed or change a route's grade here)
 3 - Quit");
     Console.Write("This program uses a switch. Please use a number only. ");
     string input = Console.ReadLine()!;
@@ -127,19 +127,8 @@ while (going)
 
         for(int i = 2; i < newRoute.Holds.Count; i++)
         {
-            string hand;
-
-            if (newRoute.MoveHands[i - 2])
-            {
-                hand = "Left";
-            }
-            else
-            {
-                hand = "Right";
-            }
-
-            Console.WriteLine($"Move {i - 1}: {hand} hand → {newRoute.Holds[i].Name}");
-            }
+        Console.WriteLine($"Hold {i - 1}: {newRoute.Holds[i].Name}");
+        }
 
         double maxAverageDistance = GetMaxAverageDistance(requestedGrade);
 
@@ -148,7 +137,7 @@ while (going)
         Console.WriteLine($"Average Move Distance: {CalculateAverageMoveDistance(newRoute):F2} units");
         Console.WriteLine($"Allowed Move Distance: {Math.Max(1, maxAverageDistance - 2):F1} to {maxAverageDistance + 2:F1} units");
 
-        Console.WriteLine("Press any key to comtinue.");
+        Console.WriteLine("Press any key to continue.");
         Console.ReadKey(true);
         Console.WriteLine(@"Would you like to save this route?
 Y = Yes  N = No");
